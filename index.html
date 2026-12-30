@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2b8a3e" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="1.jpg" type="image/jpeg" />
+  <link rel="apple-touch-icon" href="1.jpg" />
+  <title>آيس كريم حور ومريم</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: linear-gradient(180deg, #e3fafc 0%, #fff4e6 100%);
+      color: #1a365d; min-height: 100vh; overflow-x: hidden;
+    }
+    .screen { display: none; min-height: 100vh; padding: 12px; flex-direction: column; }
+    .screen.active { display: flex; }
+
+    /* شاشة البداية */
+    #startScreen { align-items: center; justify-content: center; text-align: center; gap: 14px; }
+    .hero-img {
+      width: 84%; max-width: 320px; border-radius: 24px;
+      border: 5px solid #fff; box-shadow: 0 12px 28px rgba(26, 115, 232, 0.3);
+    }
+    .welcome-bubble {
+      background: #fff; border: 3px solid #1c7ed6; border-radius: 20px;
+      padding: 14px 18px; max-width: 340px; font-weight: bold; font-size: 15px; line-height: 1.6;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+    }
+    .btn-main {
+      background: linear-gradient(135deg, #1c7ed6, #339af0); color: #fff;
+      border: none; border-radius: 50px; padding: 14px 38px; font-size: 19px; font-weight: bold;
+      box-shadow: 0 6px 0 #1864ab, 0 10px 20px rgba(0,0,0,0.15); cursor: pointer;
+    }
+    .btn-main:active { transform: translateY(4px); box-shadow: 0 2px 0 #1864ab; }
+
+    /* الشريط العلوي */
+    .hud {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #fff; border-radius: 14px; padding: 8px 12px;
+      border: 2px solid #a5d8ff; margin-bottom: 8px; font-weight: bold; font-size: 13.5px;
+    }
+    .badge { background: #e7f5ff; padding: 5px 10px; border-radius: 10px; border: 1px solid #74c0fc; }
+
+    /* منطقة الزبون */
+    .customer-zone {
+      background: #ffffff; border: 3px solid #339af0; border-radius: 16px;
+      padding: 8px 10px; display: flex; gap: 10px; align-items: center; margin-bottom: 8px;
+      position: relative; box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    }
+    .customer-avatar {
+      font-size: 40px; width: 56px; height: 56px; border-radius: 50%;
+      background: #e7f5ff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .order-card { flex: 1; font-size: 13px; }
+    .order-title { font-weight: bold; color: #1971c2; font-size: 14px; margin-bottom: 3px; }
+    .order-list { color: #212529; font-weight: 600; line-height: 1.4; }
+    .timer-bar { height: 7px; background: #e9ecef; border-radius: 10px; margin-top: 6px; overflow: hidden; }
+    .timer-fill { height: 100%; width: 100%; background: #2b8a3e; transition: width 0.1s linear; }
+
+    /* شريط الطلب الحالي المجهز */
+    .tray-bar {
+      background: #fff9db; border: 2px dashed #fab005; border-radius: 12px;
+      padding: 6px 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: bold; min-height: 40px; gap: 6px;
+    }
+    .tray-items { flex: 1; color: #7f4f24; }
+    .btn-clear {
+      background: #fa5252; color: #fff; border: none; border-radius: 8px; padding: 6px 10px;
+      font-weight: bold; font-size: 12px; cursor: pointer;
+    }
+    .btn-serve {
+      background: #2b8a3e; color: #fff; border: none; border-radius: 8px; padding: 6px 12px;
+      font-weight: bold; font-size: 12px; cursor: pointer;
+    }
+
+    /* شبكة المحل */
+    .shop-grid { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 6px; flex: 1; }
+    .panel {
+      background: rgba(255,255,255,0.92); border-radius: 14px; padding: 6px;
+      border: 2px solid #a5d8ff; display: flex; flex-direction: column; gap: 5px;
+    }
+    .panel-title {
+      font-size: 11px; font-weight: bold; text-align: center; background: #e7f5ff;
+      border-radius: 8px; padding: 3px; color: #1971c2;
+    }
+    .panel-title.blaban { background: #d0ebff; color: #1864ab; }
+    .panel-title.fridge { background: #e3fafc; color: #0b7285; }
+
+    .item-btn {
+      border: 2px solid rgba(0,0,0,0.08); border-radius: 10px; padding: 7px 4px;
+      font-size: 11px; font-weight: bold; color: #212529; cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.12); transition: transform 0.08s; text-align: center;
+    }
+    .item-btn:active { transform: translateY(2px) scale(0.96); box-shadow: none; }
+
+    .flavors-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .toppings-row {
+      margin-top: 6px; background: #fff; border: 2px solid #a5d8ff; border-radius: 14px;
+      padding: 6px;
+    }
+    .toppings-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+
+    /* نوافذ الرد والنتيجة */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .overlay.show { display: flex; }
+    .modal {
+      background: #fff; border-radius: 22px; padding: 14px; text-align: center;
+      max-width: 320px; width: 100%; border: 4px solid #1c7ed6;
+      animation: pop 0.25s ease-out;
+    }
+    .modal img { width: 100%; border-radius: 16px; margin-bottom: 8px; max-height: 260px; object-fit: cover; }
+    .modal h2 { margin: 4px 0; font-size: 20px; color: #1971c2; }
+    .modal p { margin: 4px 0 12px; font-weight: bold; font-size: 14px; line-height: 1.5; color: #495057; }
+    @keyframes pop { from { transform: scale(0.75); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة البداية -->
+  <div id="startScreen" class="screen active">
+    <img src="1.jpg" alt="آيس كريم حور ومريم" class="hero-img" />
+    <div class="welcome-bubble">
+      السلام عليكم! أهلاً بكم في <b>آيس كريم حور ومريم</b> 🍦<br />
+      عندنا الطعم لا يقاوم! (20 زبون في كل جولة)
+    </div>
+    <button class="btn-main" onclick="startNewRound()">ابدأ الجولة 1 ▶️</button>
+  </div>
+
+  <!-- شاشة اللعبة -->
+  <div id="gameScreen" class="screen">
+    <div class="hud">
+      <div class="badge">🏁 جولة <span id="roundNum">1</span></div>
+      <div class="badge">🪙 <span id="coins">0</span></div>
+      <div class="badge">👥 <span id="customerNum">1</span> / 20</div>
+      <div class="badge">⏱️ <span id="elapsed">0.0</span>ث</div>
+    </div>
+
+    <div class="customer-zone">
+      <div class="customer-avatar" id="custAvatar">🧑</div>
+      <div class="order-card">
+        <div class="order-title" id="orderTitle">الطلب: ...</div>
+        <div class="order-list" id="orderList">...</div>
+        <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+      </div>
+    </div>
+
+    <div class="tray-bar">
+      <div class="tray-items" id="trayText">اختر الأساس أولاً...</div>
+      <button class="btn-clear" onclick="clearTray()">مسح</button>
+      <button class="btn-serve" onclick="serveOrder()">تسليم ✅</button>
+    </div>
+
+    <div class="shop-grid">
+      <div class="panel">
+        <div class="panel-title">علب آيس كريم</div>
+        <button class="item-btn" style="background:#ffe066" onclick="addStep('base','علبة',300)">🥣 علبة فارغة</button>
+        <div class="panel-title blaban">منتجات بلبن</div>
+        <button class="item-btn" style="background:#e7f5ff" onclick="addStep('base','قشطوطة',360)">🍰 قشطوطة</button>
+        <button class="item-btn" style="background:#d0ebff" onclick="addStep('base','هبة دبي',390)">🍫 هبة دبي</button>
+        <button class="item-btn" style="background:#e5dbff" onclick="addStep('base','المتكندرة',420)">🧁 المتكندرة</button>
+        <button class="item-btn" style="background:#c5f6fa" onclick="addStep('base','أختلي',450)">🍮 أختلي</button>
+        <button class="item-btn" style="background:#fff3bf" onclick="addStep('base','أم علي',480)">🥧 أم علي</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title fridge">❄️ ثلاجة الآيس كريم</div>
+        <div class="flavors-grid" id="flavorsGrid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">البسكويت</div>
+        <button class="item-btn" style="background:#ffec99" onclick="addStep('base','كونو',260)">🍦 بسكويت كونو</button>
+        <div class="panel-title">أرز باللبن وجيلي</div>
+        <button class="item-btn" style="background:#f8f9fa" onclick="addStep('base','أرز باللبن',320)">🍚 أرز باللبن</button>
+        <button class="item-btn" style="background:#ffc9c9" onclick="addStep('base','جيلي',340)">🍮 جيلي</button>
+      </div>
+    </div>
+
+    <div class="toppings-row">
+      <div class="panel-title" style="margin-bottom:5px;">الإضافات والصوصات والملاعق</div>
+      <div class="toppings-grid">
+        <button class="item-btn" style="background:#d3a68c" onclick="addStep('topping','صوص شوكولاتة',500)">🍫 شوكولاتة</button>
+        <button class="item-btn" style="background:#ffa8a8" onclick="addStep('topping','صوص فراولة',540)">🍓 فراولة</button>
+        <button class="item-btn" style="background:#ffd8a8" onclick="addStep('topping','كراميل',580)">🍯 كراميل</button>
+        <button class="item-btn" style="background:#b2f2bb" onclick="addStep('topping','بستاشيو',620)">💚 بستاشيو</button>
+        <button class="item-btn" style="background:#e9d8a6" onclick="addStep('topping','مكسرات',660)">🥜 مكسرات</button>
+        <button class="item-btn" style="background:#ffec99" onclick="addStep('topping','عسل',700)">🍯 عسل</button>
+        <button class="item-btn" style="background:#dee2e6; grid-column: span 2;" onclick="addStep('spoon','ملعقة',820)">🥄 ملعقة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة رد الفعل -->
+  <div id="feedbackOverlay" class="overlay">
+    <div class="modal">
+      <img id="feedbackImg" src="2.jpg" alt="رد فعل" />
+      <h2 id="feedbackTitle">ممتاز!</h2>
+      <p id="feedbackText">+15 عملة</p>
+    </div>
+  </div>
+
+  <!-- نافذة نهاية الجولة -->
+  <div id="endOverlay" class="overlay">
+    <div class="modal">
+      <img id="endImg" src="2.jpg" alt="نتيجة الجولة" />
+      <h2 id="endTitle">تهانينا 🎉</h2>
+      <p id="finalScoreText"></p>
+      <button class="btn-main" style="font-size:16px;padding:10px 26px;" onclick="startNewRound()">جولة جديدة متنوعة 🔄</button>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function playTone(freq, duration = 0.12, type = 'sine', slideTo = null) {
+      ensureAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
+      gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + duration);
+    }
+    function playChord(notes) {
+      notes.forEach((n, i) => setTimeout(() => playTone(n, 0.22, 'triangle'), i * 70));
+    }
+
+    const FLAVORS = [
+      { name: 'حليب', color: '#fff9db', icon: '🥛', freq: 440 },
+      { name: 'شوكولاتة', color: '#c69c72', icon: '🍫', freq: 370 },
+      { name: 'مانجو', color: '#ffd43b', icon: '🥭', freq: 520 },
+      { name: 'فراولة', color: '#ffc9c9', icon: '🍓', freq: 580 },
+      { name: 'كيوي', color: '#d8f5a2', icon: '🥝', freq: 620 },
+      { name: 'ليمون', color: '#fff3bf', icon: '🍋', freq: 660 },
+      { name: 'بوريو', color: '#ced4da', icon: '🍪', freq: 410 },
+      { name: 'نسكافيه', color: '#d7ccc8', icon: '☕', freq: 390 },
+      { name: 'جوافة', color: '#e9fac8', icon: '🍐', freq: 550 },
+      { name: 'أناناس', color: '#ffec99', icon: '🍍', freq: 690 }
+    ];
+    const TOPPINGS = ['صوص شوكولاتة', 'صوص فراولة', 'كراميل', 'بستاشيو', 'مكسرات', 'عسل'];
+    const BLABAN = ['قشطوطة', 'هبة دبي', 'المتكندرة', 'أختلي', 'أم علي'];
+    const AVATAR_POOLS = [
+      ['👨','👩','👧','👦','🧔','👩‍🦱'],
+      ['🧓','👩‍🦰','🧕','👨‍🦱','👵','🧒'],
+      ['🧑‍🍳','👩‍🎓','👨‍🌾','🕵️','🙋‍♀️','🙋‍♂️']
+    ];
+
+    const TOTAL_CUSTOMERS = 20;
+    const PASS_THRESHOLD = 150; 
+
+    let roundNum = 0;
+    let coins = 0, customerIdx = 0;
+    let currentOrder = null, playerSteps = [];
+    let orderStart = 0, timerHandle = null, lastCategory = '';
+    let roundQueue = [];
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function renderFlavors() {
+      const grid = document.getElementById('flavorsGrid');
+      grid.innerHTML = '';
+      shuffle(FLAVORS).forEach(f => {
+        const b = document.createElement('button');
+        b.className = 'item-btn';
+        b.style.background = f.color;
+        b.textContent = `${f.icon} ${f.name}`;
+        b.onclick = () => addStep('flavor', f.name, f.freq);
+        grid.appendChild(b);
+      });
+    }
+
+    function buildRoundQueue(round) {
+      const baseCats = ['cone', 'cup', 'rice', 'blaban'];
+      const weights = [
+        [0.35, 0.25, 0.20, 0.20],
+        [0.20, 0.20, 0.35, 0.25],
+        [0.25, 0.35, 0.15, 0.25],
+        [0.15, 0.25, 0.25, 0.35]
+      ][(round - 1) % 4];
+
+      const queue = [];
+      for (let i = 0; i < TOTAL_CUSTOMERS; i++) {
+        const r = Math.random();
+        let acc = 0, chosen = 'cone';
+        for (let j = 0; j < baseCats.length; j++) {
+          acc += weights[j];
+          if (r <= acc) { chosen = baseCats[j]; break; }
+        }
+        queue.push(chosen);
+      }
+      return queue;
+    }
+
+    function startNewRound() {
+      ensureAudio();
+      playChord([523, 659, 784]);
+      roundNum++;
+      coins = 0;
+      customerIdx = 0;
+      lastCategory = '';
+      roundQueue = buildRoundQueue(roundNum);
+
+      document.getElementById('roundNum').textContent = roundNum;
+      document.getElementById('coins').textContent = coins;
+      document.getElementById('startScreen').classList.remove('active');
+      document.getElementById('endOverlay').classList.remove('show');
+      document.getElementById('gameScreen').classList.add('active');
+      nextCustomer();
+    }
+
+    function getCustomerIntervalMs(idx) {
+      if (idx <= 10) return 4000; 
+      if (idx <= 15) return 3000; 
+      return 2000;               
+    }
+
+    function finishRound() {
+      clearInterval(timerHandle);
+      const passed = coins >= PASS_THRESHOLD;
+      document.getElementById('endImg').src = passed ? '2.jpg' : '4.jpg';
+      document.getElementById('endTitle').textContent = passed ? 'تهانينا 🎉' : 'نتمنى لك التوفيق المرة القادمة 💪';
+      document.getElementById('finalScoreText').textContent =
+        passed ? `ناجح! جمعت ${coins} عملة من أصل 300!` : `راسب! جمعت ${coins} عملة (حد النجاح ${PASS_THRESHOLD})`;
+      document.getElementById('endOverlay').classList.add('show');
+      playChord(passed ? [523, 659, 784, 1046] : [300, 250, 200]);
+    }
+
+    function nextCustomer() {
+      if (customerIdx >= TOTAL_CUSTOMERS) {
+        finishRound();
+        return;
+      }
+      customerIdx++;
+      document.getElementById('customerNum').textContent = customerIdx;
+
+      const pool = AVATAR_POOLS[(roundNum - 1) % AVATAR_POOLS.length];
+      document.getElementById('custAvatar').textContent = pool[Math.floor(Math.random() * pool.length)];
+
+      renderFlavors();
+      let cat = roundQueue[customerIdx - 1];
+      if (cat === lastCategory) {
+        const alt = ['cone', 'cup', 'rice', 'blaban'].filter(c => c !== lastCategory);
+        cat = alt[Math.floor(Math.random() * alt.length)];
+      }
+      lastCategory = cat;
+
+      const needed = [];
+      let title = '';
+
+      if (cat === 'cone' || cat === 'cup') {
+        const base = cat === 'cone' ? 'كونو' : 'علبة';
+        title = cat === 'cone' ? 'كونو آيس كريم' : 'علبة آيس كريم';
+        needed.push({ type: 'base', val: base });
+        const fCount = (roundNum % 2 === 0) ? (Math.random() < 0.6 ? 3 : 2) : (Math.random() < 0.5 ? 2 : 3);
+        shuffle(FLAVORS).slice(0, fCount).forEach(f => needed.push({ type: 'flavor', val: f.name }));
+        if (Math.random() < 0.75) {
+          needed.push({ type: 'topping', val: TOPPINGS[Math.floor(Math.random() * TOPPINGS.length)] });
+        }
+      } else if (cat === 'rice') {
+        const base = Math.random() < 0.5 ? 'أرز باللبن' : 'جيلي';
+        title = base;
+        needed.push({ type: 'base', val: base });
+        if (Math.random() < 0.8) {
+          const f = FLAVORS[Math.floor(Math.random() * FLAVORS.length)];
+          needed.push({ type: 'flavor', val: f.name });
+        }
+        if (Math.random() < 0.8) {
+          needed.push({ type: 'topping', val: TOPPINGS[Math.floor(Math.random() * TOPPINGS.length)] });
+        }
+        needed.push({ type: 'spoon', val: 'ملعقة' });
+      } else {
+        const base = BLABAN[Math.floor(Math.random() * BLABAN.length)];
+        title = `منتجات بلبن (${base})`;
+        needed.push({ type: 'base', val: base });
+        if (Math.random() < 0.85) {
+          needed.push({ type: 'topping', val: TOPPINGS[Math.floor(Math.random() * TOPPINGS.length)] });
+        }
+        needed.push({ type: 'spoon', val: 'ملعقة' });
+      }
+
+      currentOrder = { title, needed };
+      playerSteps = [];
+      document.getElementById('orderTitle').textContent = `الطلب: ${title}`;
+      document.getElementById('orderList').textContent = needed.map(n => n.val).join(' + ');
+      updateTray();
+
+      const intervalMs = getCustomerIntervalMs(customerIdx);
+      orderStart = performance.now();
+      clearInterval(timerHandle);
+      timerHandle = setInterval(() => {
+        const sec = (performance.now() - orderStart) / 1000;
+        document.getElementById('elapsed').textContent = sec.toFixed(1);
+        const pct = Math.max(0, 100 - ((performance.now() - orderStart) / intervalMs) * 100);
+        const fill = document.getElementById('timerFill');
+        fill.style.width = pct + '%';
+        fill.style.background = pct > 60 ? '#2b8a3e' : pct > 30 ? '#fab005' : '#fa5252';
+      }, 100);
+    }
+
+    function addStep(type, val, freq) {
+      playTone(freq, 0.1, 'triangle', freq + 90);
+      playerSteps.push({ type, val });
+      updateTray();
+    }
+
+    function clearTray() {
+      playTone(220, 0.12, 'sawtooth', 140);
+      playerSteps = [];
+      updateTray();
+    }
+
+    function updateTray() {
+      document.getElementById('trayText').textContent =
+        playerSteps.length ? playerSteps.map(s => s.val).join(' ← ') : 'اختر الأساس أولاً...';
+    }
+
+    function isOrderCorrect() {
+      if (playerSteps.length !== currentOrder.needed.length) return false;
+      for (let i = 0; i < currentOrder.needed.length; i++) {
+        if (playerSteps[i].val !== currentOrder.needed[i].val ||
+            playerSteps[i].type !== currentOrder.needed[i].type) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function serveOrder() {
+      if (!isOrderCorrect()) {
+        playTone(180, 0.25, 'sawtooth', 120);
+        document.getElementById('trayText').textContent = '❌ الترتيب أو المكونات غير صحيحة! حاول مجدداً';
+        return;
+      }
+      clearInterval(timerHandle);
+      const sec = (performance.now() - orderStart) / 1000;
+
+      let img = '2.jpg', title = 'ممتاز! نجمة ذهبية ⭐', earn = 15;
+      if (sec <= 4) {
+        img = '2.jpg'; title = 'سريع جداً! ⭐'; earn = 15;
+        playChord([523, 659, 784, 1046]);
+      } else if (sec <= 7) {
+        img = '3.jpg'; title = 'أحسنت! 👍'; earn = 5;
+        playChord([440, 554, 659]);
+      } else {
+          img = '4.jpg'; title = 'أسرع! الزبون هيمشي! 😠'; earn = 0;
+        playTone(200, 0.35, 'square', 130);
+      }
+
+      coins += earn;
+      document.getElementById('coins').textContent = coins;
+      showFeedback(img, title, earn > 0 ? `+${earn} عملة (${sec.toFixed(1)}ث)` : `بدون عملات (${sec.toFixed(1)}ث)`);
+    }
+
+    function showFeedback(img, title, text) {
+      const delay = getCustomerIntervalMs(customerIdx);
+      document.getElementById('feedbackImg').src = img;
+      document.getElementById('feedbackTitle').textContent = title;
+      document.getElementById('feedbackText').textContent = text;
+      const ov = document.getElementById('feedbackOverlay');
+      ov.classList.add('show');
+      setTimeout(() => {
+        ov.classList.remove('show');
+        nextCustomer();
+      }, Math.min(delay, 1600));
+    }
+  </script>
+</body>
+</html>      
