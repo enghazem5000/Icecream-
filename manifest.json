@@ -1,0 +1,21 @@
+{
+  "name": "آيس كريم حور ومريم",
+  "short_name": "حور ومريم",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#e3fafc",
+  "theme_color": "#1c7ed6",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "1.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "1.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
